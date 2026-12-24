@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Trilha OCI Foundations</title>
-<meta name="claude:search" content="Trilha de estudos em português para a certificação Oracle Cloud Infrastructure Foundations Associate (1Z0-1085-26). Sete módulos com aulas em texto, resumo para a prova, comparação Magalu, Oracle e AWS, quiz com correção na hora, um simulado de 40 questões com cronômetro e uma central de provas para montar provas misturando módulos, ver o caderno de erros e refazer só as questões erradas. Siglas e termos técnicos mostram uma explicação ao passar o mouse ou tocar. O progresso fica salvo. Parecido com uma plataforma de cursos online, com fundo azul-marinho e uma linha de estações mostrando o avanço.">
+<meta name="claude:search" content="Trilha de estudos em português para a certificação Oracle Cloud Infrastructure Foundations Associate (1Z0-1085-26). Sete módulos com aulas em texto, resumo para a prova, comparação Magalu, Oracle e AWS, quiz com correção na hora, um simulado de 40 questões com cronômetro e uma central de provas para montar provas misturando módulos, ver o caderno de erros e refazer só as questões erradas. Também dá para copiar o progresso e colar em outro aparelho. Siglas e termos técnicos mostram uma explicação ao passar o mouse ou tocar. O progresso fica salvo. Parecido com uma plataforma de cursos online, com fundo azul-marinho e uma linha de estações mostrando o avanço.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;800&family=Red+Hat+Text:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -123,6 +123,8 @@ select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg3);border
 .origem{color:var(--mut);font-size:13px;margin:0 0 4px}
 .hist{border-collapse:collapse;width:100%;font-size:15px}.hist th,.hist td{border:1px solid var(--line);padding:6px 8px;text-align:left}
 .placar .dir button{white-space:nowrap}
+textarea{width:100%;font:14px/1.4 monospace;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:16px}
+details summary{cursor:pointer;font-weight:600;min-height:28px}
 </style>
 
 <div id="dica" role="tooltip"></div>
@@ -184,6 +186,7 @@ function lado(rota){
   h += '<h3><span class="bola" style="background:'+CORES[7]+'"></span>Prova</h3>';
   h += '<a href="#simulado" class="'+(st.sim.best!=null&&st.sim.best/SIM.length>=0.7?'feito ':'')+(rota==='simulado'?'at':'')+'"><span class="ck"></span><span>Simulado final (40)</span>'+(st.sim.best!=null?'<span class="nota">'+st.sim.best+'/40</span>':'')+'</a>';
   h += '<h3>Material de apoio</h3>';
+  h += '<a href="#progresso" class="'+(rota==='progresso'?'at':'')+'"><span>Levar meu progresso</span></a>';
   APOIO.forEach((a,i)=>{ h += '<a href="#apoio-'+i+'" class="'+(rota==='apoio-'+i?'at':'')+'"><span>'+esc(a.t)+'</span></a>'; });
   $('lado').innerHTML = h;
   const p = progresso(); $('pbar').style.width = p+'%'; $('pct').textContent = p+'%';
@@ -198,7 +201,7 @@ function inicio(){
   M.forEach((m,mi)=>{ const p=modPct(m); h += '<li class="'+(p===100?'feito':'')+'"><span class="est" style="background:'+CORES[mi]+'">'+m.n+'</span><div class="card"><a class="tit" href="#'+idAula(m.n,0)+'">'+esc(m.t)+'</a><div class="meta">'+m.aulas.length+' aulas · quiz de '+m.quiz.length+' questões · '+p+'% feito</div><div class="mini"><i style="width:'+p+'%"></i></div></div></li>'; });
   const sp = st.sim.best!=null ? Math.round(st.sim.best/SIM.length*100) : null;
   h += '<li><span class="est" style="background:'+CORES[7]+'">S</span><div class="card"><a class="tit" href="#simulado">Simulado final</a><div class="meta">40 questões · 60 minutos · '+(sp!=null?'melhor nota: '+sp+'%':'ainda não feito')+'</div></div></li>';
-  h += '</ol></div><p class="aviso">O progresso fica salvo na sua conta. As questões foram escritas para treino com base nas aulas e não são da prova real.</p>';
+  h += '</ol></div><p class="aviso">Usa a trilha em mais de um endereço ou aparelho? <a href="#progresso">Leve seu progresso junto</a>. Na trilha do Claude o progresso fica salvo na sua conta; nos outros endereços, fica neste navegador. As questões foram escritas para treino com base nas aulas e não são da prova real.</p>';
   return h;
 }
 function proxima(){
@@ -330,6 +333,42 @@ function prova(){
   return h+'</article>';
 }
 
+
+// ---------- levar progresso entre aparelhos ----------
+function juntar(o){
+  if(!o || typeof o!=='object') return false;
+  Object.keys(o.done||{}).forEach(k => { if(o.done[k]) st.done[k] = true; });
+  Object.keys(o.quiz||{}).forEach(k => {
+    const a = st.quiz[k], b = o.quiz[k]; if(!b) return;
+    if(!a){ st.quiz[k] = JSON.parse(JSON.stringify(b)); return; }
+    const na = Object.keys(a.ans||{}).length, nb = Object.keys(b.ans||{}).length;
+    const best = Math.max(a.best??-1, b.best??-1);
+    if(nb > na) a.ans = JSON.parse(JSON.stringify(b.ans||{}));
+    a.best = best < 0 ? null : best;
+  });
+  if(o.sim){ const b=o.sim; if(b.best!=null && (st.sim.best==null || b.best>st.sim.best)) st.sim.best=b.best; if(!st.sim.corrigido && b.corrigido){ st.sim.ans = JSON.parse(JSON.stringify(b.ans||{})); st.sim.corrigido=true; } }
+  if(o.ult && typeof o.ult==='object'){ st.ult = st.ult || {}; Object.keys(o.ult).forEach(k => { if(!(k in st.ult)) st.ult[k] = o.ult[k]; else if(o.ult[k]===true) st.ult[k] = true; }); }
+  else if(o.quiz){ const tmp = st.ult; st.ult = null; migrar(); const m = st.ult; st.ult = tmp || {}; Object.keys(m).forEach(k => { if(!(k in st.ult)) st.ult[k]=m[k]; }); }
+  if(Array.isArray(o.hist)){ const vis = new Set(st.hist.map(h=>h.quando+'|'+h.titulo)); o.hist.forEach(h => { if(!vis.has(h.quando+'|'+h.titulo)) st.hist.push(h); }); st.hist.sort((x,y)=>y.quando-x.quando); st.hist = st.hist.slice(0,15); }
+  if(!st.sessao && o.sessao && !o.sessao.corrigido) st.sessao = o.sessao;
+  return true;
+}
+function codigoProgresso(){ const o = JSON.parse(JSON.stringify(st)); return 'OCI1:' + btoa(unescape(encodeURIComponent(JSON.stringify(o)))); }
+function lerCodigo(txt){
+  txt = (txt||'').trim(); if(!txt) return null;
+  try { if(txt.startsWith('OCI1:')) return JSON.parse(decodeURIComponent(escape(atob(txt.slice(5))))); return JSON.parse(txt); } catch(e){ return null; }
+}
+function telaProgresso(){
+  const feitas = Object.keys(st.done).filter(k=>st.done[k]).length;
+  let h = '<article class="aula"><div class="mod">Seu progresso</div><h2>Levar o progresso para outro lugar</h2>';
+  h += '<p>Cada endereço da trilha (Claude, Vercel, Netlify) e cada navegador guarda o progresso separado. Aqui você copia o progresso de um e cola no outro. Colar <b>junta</b> os dois: nada do que já está aqui é apagado.</p>';
+  h += '<p class="aviso">Aqui agora: '+feitas+' aulas concluídas, '+Object.keys(st.quiz).filter(k=>st.quiz[k].best!=null).length+' quizzes feitos, '+erros().length+' questões no caderno de erros.</p>';
+  h += '<h3>1. Copiar daqui</h3><div class="q"><textarea id="codSaida" readonly rows="3"></textarea><div class="nav" style="border:0;margin-top:8px;padding-top:0"><button type="button" class="prim" id="copiarCod">Copiar código</button><span id="msgCopiar" class="aviso"></span></div></div>';
+  h += '<h3>2. Colar aqui o código do outro lugar</h3><div class="q"><textarea id="codEntrada" rows="3" placeholder="Cole o código aqui"></textarea><div class="nav" style="border:0;margin-top:8px;padding-top:0"><button type="button" class="prim" id="colarCod">Juntar com o meu progresso</button><span id="msgColar" class="aviso"></span></div></div>';
+  h += '<details class="q"><summary>O site antigo não tem esta tela?</summary><p>No endereço antigo (Netlify), abra a trilha, aperte F12, vá na aba Console, digite o comando abaixo e aperte Enter. O progresso vai para a sua área de transferência; depois é só colar no campo 2.</p><pre><code>copy(localStorage.getItem("trilha-oci-v1"))</code></pre></details>';
+  return h+'</article>';
+}
+
 // ---------- dicas de termos ----------
 const MAPA = {}, MAPA_MIN = {};
 GLOSS.forEach(([termos, def]) => termos.forEach(k => { if(/^[A-Z0-9-]+$/.test(k)) MAPA[k] = [termos[0], def]; else MAPA_MIN[k.toLowerCase()] = [termos[0], def]; }));
@@ -382,6 +421,7 @@ function rota(){
   if((m=r.match(/^m(\d)-a(\d+)$/)) && M[m[1]-1] && M[m[1]-1].aulas[m[2]-1]) h = aula(+m[1], m[2]-1);
   else if((m=r.match(/^m(\d)-quiz$/)) && M[m[1]-1]) h = quiz(+m[1]);
   else if(r==='provas') h = central();
+  else if(r==='progresso') h = telaProgresso();
   else if(r==='prova') h = st.sessao ? prova() : central();
   else if(r==='simulado'){ if(!st.sim.start && !st.sim.corrigido){ st.sim.start=Date.now(); salvar(); } h = simulado(); }
   else if((m=r.match(/^apoio-(\d)$/)) && APOIO[m[1]]) h = apoio(+m[1]);
@@ -389,6 +429,7 @@ function rota(){
   const mudou = r!==rotaAtual; rotaAtual = r;
   $('conteudo').innerHTML = h;
   esconderDica();
+  if(r==='progresso' && $('codSaida')) $('codSaida').value = codigoProgresso();
   const art = $('conteudo').querySelector('.aula, .hero'); if(art) marcarTermos(art);
   lado(r);
   if(r!=='inicio' && r!==st.last){ st.last=r; salvar(); }
@@ -405,6 +446,8 @@ document.addEventListener('click', e => {
   if(b.id==='corrigir'){ st.sim.corrigido=true; SIM.forEach((x,i)=>{ const s=st.sim.ans[i]||[]; if(s.length===x.c.length) st.ult[x.id]=acertou(x,s); }); const c=SIM.filter((x,i)=>acertou(x,st.sim.ans[i]||[])).length; addHist('Simulado final', c, SIM.length); if(st.sim.best==null||c>st.sim.best) st.sim.best=c; salvar(); rota(); window.scrollTo(0,0); return; }
   if(b.id==='simRefazer'){ st.sim.ans={}; st.sim.corrigido=false; st.sim.start=Date.now(); salvar(); rota(); window.scrollTo(0,0); return; }
   if(b.id==='montar'){ montarProva(); return; }
+  if(b.id==='copiarCod'){ const c=$('codSaida'); c.select(); const ok=()=>{$('msgCopiar').textContent='Copiado.';}; try{ navigator.clipboard.writeText(c.value).then(ok, ()=>{ try{document.execCommand('copy'); ok();}catch(e){ $('msgCopiar').textContent='Selecione o texto e copie com Ctrl+C.'; } }); }catch(e){ try{document.execCommand('copy'); ok();}catch(e2){ $('msgCopiar').textContent='Selecione o texto e copie com Ctrl+C.'; } } return; }
+  if(b.id==='colarCod'){ const o=lerCodigo($('codEntrada').value); if(!o){ $('msgColar').textContent='Código inválido. Confira se copiou inteiro.'; return; } juntar(o); salvar(); rota(); $('msgColar') && ($('msgColar').textContent='Pronto, progresso juntado.'); return; }
   if(b.id==='provaErros'){ novaSessao(erros(), 'Prova com meus erros', 'final'); return; }
   if(b.id==='provaRefazerErradas'){ const S=st.sessao; const ids=S.ids.filter(id=>!acertou(QID[id], S.ans[S.ids.indexOf(id)]||[])); novaSessao(ids, 'Só as que errei', S.modo); return; }
   if(b.id==='provaFinalizar'){ finalizarProva(); return; }
