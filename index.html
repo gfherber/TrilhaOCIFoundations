@@ -129,6 +129,38 @@ p.pt{margin:-4px 0 10px}
 .voc{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:4px;font-size:15px}.voc b{color:var(--c3)}
 .provaen{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:12px 0}
 .provaen .nav{margin-top:12px;padding-top:0;border:0}
+body.exame{color-scheme:light;--bg:#f6f4f0;--bg2:#fff;--bg3:#fff;--ink:#23211e;--mut:#5f5a53;--line:#cfc9bf;--c1:#1f6073;--c2:#1f6073;--c3:#a35b00;background:var(--bg);color:var(--ink)}
+body.exame>header,body.exame #lado{display:none}
+body.exame .wrap{display:block;min-height:100vh}
+body.exame main{max-width:none;padding:0}
+.ex{display:grid;grid-template-columns:290px minmax(0,1fr);min-height:100vh}
+.ex-lado{background:#322f2b;color:#f6f4f0;padding:24px;display:flex;flex-direction:column;gap:18px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.ex-lado h2{font-size:22px!important;margin:0}
+.ex-tempo{border-top:1px solid #6b665e;border-bottom:1px solid #6b665e;padding:12px 0}
+.ex-tempo b{display:block;font-size:32px;line-height:1.2;font-variant-numeric:tabular-nums}
+.ex-tempo b.fim{color:#ffb59e}
+.ex-grade{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.ex-grade button{min-height:40px;padding:0;border-radius:4px;background:transparent;border:1px solid #8b857b;color:#f6f4f0;position:relative}
+.ex-grade button.resp{background:#d8e8ec;border-color:#d8e8ec;color:#23211e}
+.ex-grade button.at{outline:3px solid #f0c25e;outline-offset:1px}
+.ex-grade button.marc::after{content:"";position:absolute;top:0;right:0;border:7px solid;border-color:#f0a030 #f0a030 transparent transparent}
+.ex-leg{font-size:13px;color:#cfc9bf;margin:0}
+.ex-lado .sair{margin-top:auto;background:transparent;border-color:#8b857b;border-radius:4px}
+.ex-corpo{padding:clamp(20px,4vw,48px);display:flex;flex-direction:column;max-width:900px;width:100%}
+.ex-topo{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;border-bottom:3px solid #d9b45b;padding-bottom:12px}
+.ex-topo h3{margin:0!important;font-size:20px}
+.ex-topo label{display:flex;gap:8px;align-items:center;min-height:44px}
+.ex-topo input{width:20px;height:20px}
+.ex .q{background:none;border:0;padding:8px 0;margin:12px 0}
+.ex .q .en{font-size:18px;margin-bottom:16px}.ex .q .en b{display:none}
+.ex .op{border-radius:4px;padding:12px 14px;margin:8px 0}
+.ex .op .l{width:20px;height:20px;border:2px solid var(--mut);border-radius:50%;font-size:0;margin-top:2px}
+.ex .multi .op .l{border-radius:3px}
+.ex .op.sel{outline:2px solid var(--c1);background:#e6f0f3}
+.ex .op.sel .l{border-color:var(--c1);background:var(--c1);box-shadow:inset 0 0 0 3px #fff}
+.ex-nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;padding-top:20px;border-top:1px solid var(--line)}
+.ex-nav button{border-radius:4px}.ex-nav .prim{background:var(--c1);border-color:var(--c1);color:#fff;font-weight:600}.ex-nav .dir{margin-left:auto}
+@media(max-width:900px){.ex{display:block;min-height:0}.ex-lado{position:sticky;height:auto;z-index:3;padding:10px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}.ex-lado h2{font-size:16px!important}.ex-tempo{border:0;padding:0;text-align:right}.ex-tempo span{display:none}.ex-tempo b{font-size:20px}.ex-lado .sair{margin:0;grid-column:1/-1;justify-self:start;border:0;padding:0 4px;text-decoration:underline;font-size:14px}.ex-grade{grid-column:1/-1;display:flex;overflow-x:auto;padding:4px}.ex-grade button{flex:0 0 40px}.ex-leg{display:none}.ex-corpo{min-height:calc(100vh - 110px)}}
 textarea{width:100%;font:14px/1.4 monospace;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:16px}
 details summary{cursor:pointer;font-weight:600;min-height:28px}
 </style>
@@ -314,7 +346,7 @@ function central(){
   if(st.sessao && !st.sessao.corrigido){ const S=st.sessao; const r=Object.keys(S.ans).length; h += '<div class="placar"><span>Prova em andamento: <b>'+esc(S.titulo)+'</b> · '+r+' de '+S.ids.length+' respondidas</span><span class="dir"><a href="#prova"><button type="button" class="prim">Continuar prova</button></a></span></div>'; }
   h += '<h3 id="ingles">Prova em inglês</h3><p class="aviso">Questões inéditas no estilo da prova: 40 por prova, em inglês e com situações práticas. O botão Ver tradução mostra o português embaixo; depois de responder, aparecem a explicação e o vocabulário. Antes, vale ler <a href="#apoio-'+(APOIO.length-1)+'">Inglês da prova</a>.</p><div class="provaen">';
   PROVAS_EN.forEach((p,i) => { const b=(st.en||{})[i+1]; h += '<div class="card"><b class="tit">Prova '+(i+1)+'</b><div class="meta">40 questões · 60 minutos · corte de 65% (26 acertos)<br>'+(b!=null?'melhor: '+b+'/40 ('+Math.round(b/.4)+'%)':'ainda não feita')+'</div><div class="nav"><button type="button" class="prim" data-en="'+(i+1)+'" data-modo="hora">Treinar</button><button type="button" data-en="'+(i+1)+'" data-modo="final">Modo prova</button></div></div>'; });
-  h += '</div><p class="aviso">Treinar corrige a cada questão. Modo prova conta o tempo e só corrige no final.</p>';
+  h += '</div><p class="aviso">Treinar corrige a cada questão. Modo prova abre uma tela de exame: uma questão por vez, 60 minutos em contagem regressiva, marcar para revisar e correção só no final.</p>';
   h += '<h3>Montar prova</h3><div class="q"><fieldset class="mods"><legend>Módulos</legend>';
   M.forEach(m => { h += '<label><input type="checkbox" name="pmod" value="'+m.n+'" id="pmod'+m.n+'" checked> '+m.n+'. '+esc(m.t)+' <span class="aviso">('+m.quiz.length+')</span></label>'; });
   h += '<label><input type="checkbox" name="pmod" value="0" id="pmod0"> Questões do simulado <span class="aviso">('+SIM.length+')</span></label><label><input type="checkbox" name="pmod" value="8" id="pmod8"> Questões em inglês <span class="aviso">('+PROVAS_EN.flat().length+')</span></label></fieldset>';
@@ -334,7 +366,31 @@ function central(){
   if(st.hist.length){ h += '<h3>Últimas provas</h3><div class="scroll"><table class="hist"><thead><tr><th>Prova</th><th>Nota</th><th>Quando</th></tr></thead><tbody>'; st.hist.forEach(x => { const d=new Date(x.quando); h += '<tr><td>'+esc(x.titulo)+'</td><td>'+x.certas+'/'+x.total+' ('+Math.round(x.certas/x.total*100)+'%)</td><td>'+d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</td></tr>'; }); h += '</tbody></table></div>'; }
   return h+'</article>';
 }
+const emExame = () => !!(st.sessao && !st.sessao.corrigido && st.sessao.modo==='final');
+const mmss = s => String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+const decorrido = () => Math.max(0, Math.floor((Date.now()-st.sessao.start)/1000));
+function exame(){
+  const S = st.sessao, lista = S.ids.map(id=>QID[id]).filter(Boolean), n = lista.length, en = !!S.en;
+  const T = en ? {t:'Time remaining',q:'Question',de:'of',tr:'Português',mk:'Mark for review',um:'Remove mark',ant:'Previous',px:'Next',rv:'Review',sub:'Submit exam',vol:'Return to exam',leave:'Leave exam',ans:'Answered',non:'Not answered',mkd:'Marked for review',leg:'Filled: answered. Orange corner: marked for review.',aviso:'You cannot change your answers after you submit.'}
+    : {t:'Tempo',q:'Questão',de:'de',tr:'Mostrar tradução',mk:'Marcar para revisar',um:'Tirar marca',ant:'Anterior',px:'Próxima',rv:'Revisar',sub:'Enviar prova',vol:'Voltar à prova',leave:'Sair da prova',ans:'Respondidas',non:'Sem resposta',mkd:'Marcadas para revisar',leg:'Preenchida: respondida. Canto laranja: marcada para revisar.',aviso:'Depois de enviar, não dá para mudar as respostas.'};
+  const i = Math.min(Math.max(S.pos||0,0), n-1), q = lista[i], mc = S.marc || {}, ok = k => (S.ans[k]||[]).length===lista[k].c.length;
+  const L = en ? ' lang="en"' : '';
+  let h = '<article class="ex"><aside class="ex-lado"'+L+'><h2>'+esc(S.titulo)+'</h2><div class="ex-tempo"><span>'+T.t+'</span><b id="relogioProva">'+mmss(en?Math.max(0,3600-decorrido()):decorrido())+'</b></div><div class="ex-grade">';
+  lista.forEach((x,k) => { h += '<button type="button" data-ir="'+k+'" class="'+(ok(k)?'resp ':'')+(mc[k]?'marc ':'')+(!S.rev&&k===i?'at':'')+'" aria-label="'+T.q+' '+(k+1)+(ok(k)?', '+T.ans:'')+(mc[k]?', '+T.mkd:'')+'">'+(k+1)+'</button>'; });
+  h += '</div><p class="ex-leg">'+T.leg+'</p><button type="button" class="sair" data-ex="sair">'+T.leave+'</button></aside><section class="ex-corpo">';
+  if(S.rev){
+    const r = lista.filter((x,k)=>ok(k)).length;
+    h += '<div class="ex-topo"'+L+'><h3>'+T.rv+'</h3></div><p'+L+'>'+T.ans+': <b>'+r+'</b><br>'+T.non+': <b>'+(n-r)+'</b><br>'+T.mkd+': <b>'+Object.keys(mc).filter(k=>mc[k]).length+'</b></p><p'+L+'>'+T.aviso+'</p>'+(en?'<p class="aviso">Clique num número para voltar à questão. Depois de enviar, não dá para mudar as respostas.</p>':'');
+    h += '<div class="ex-nav"'+L+'><button type="button" data-ex="voltar">'+T.vol+'</button><button type="button" class="prim dir" id="provaFinalizar">'+T.sub+'</button></div>';
+  } else {
+    h += '<div class="ex-topo"><h3'+L+'>'+T.q+' '+(i+1)+' '+T.de+' '+n+'</h3>'+(q.pt?'<label><input type="checkbox" id="tradTudo"'+(S.tradTudo?' checked':'')+'> '+T.tr+'</label>':'')+'</div>';
+    h += '<div class="'+(q.c.length>1?'multi':'')+'">'+blocoQ(q, i, S.ans[i], false, 'p').replace(/<button type="button" class="trad".*?<\/button>/,'')+'</div>';
+    h += '<div class="ex-nav"'+L+'><button type="button" data-ex="ant"'+(i?'':' disabled')+'>'+T.ant+'</button><button type="button" data-ex="marcar" aria-pressed="'+!!mc[i]+'">'+(mc[i]?T.um:T.mk)+'</button>'+(i<n-1?'<button type="button" class="dir" data-ex="rev">'+T.rv+'</button><button type="button" class="prim" data-ex="prox">'+T.px+'</button>':'<button type="button" class="prim dir" data-ex="rev">'+T.rv+'</button>')+'</div>';
+  }
+  return h+'</section></article>';
+}
 function prova(){
+  if(emExame()) return exame();
   const S = st.sessao, lista = S.ids.map(id=>QID[id]).filter(Boolean);
   const resp = lista.filter((q,i)=>(S.ans[i]||[]).length===q.c.length).length;
   const certas = lista.filter((q,i)=>acertou(q,S.ans[i]||[])).length;
@@ -343,8 +399,9 @@ function prova(){
     const p = Math.round(certas/lista.length*100), err = lista.length-certas;
     h += '<div class="placar"><span class="num">'+certas+'/'+lista.length+'</span><span>'+p+'% · '+(S.en?(certas>=26?(p>=80?'pronto para a prova real':'passaria, mas busque 80% de folga'):'não passaria (mínimo 26). Revise as erradas'):p>=70?'mandou bem':'revise as erradas e tente de novo')+'</span><span class="dir">'+(err?'<button type="button" class="prim" id="provaRefazerErradas">Refazer só as que errei ('+err+')</button>':'')+'<button type="button" id="provaNova">Nova prova</button></span></div>';
   } else {
-    h += '<div class="placar"><span class="num">'+(S.modo==='hora'?certas+'/'+lista.length:resp+'/'+lista.length)+'</span><span>'+(S.modo==='hora'?resp+' respondidas · correção na hora':'respondidas · correção no final')+(S.en && S.modo==='final'?' · <b id="relogioProva">00:00</b>':'')+'</span><span class="dir"><button type="button" id="provaSair">Desistir</button><button type="button" class="prim" id="provaFinalizar">Finalizar e corrigir</button></span></div>';
+    h += '<div class="placar"><span class="num">'+(S.modo==='hora'?certas+'/'+lista.length:resp+'/'+lista.length)+'</span><span>'+(S.modo==='hora'?resp+' respondidas · correção na hora':'respondidas · correção no final')+''+'</span><span class="dir"><button type="button" id="provaSair">Desistir</button><button type="button" class="prim" id="provaFinalizar">Finalizar e corrigir</button></span></div>';
   }
+  if(S.acabou) h += '<p class="aviso">O tempo de 60 minutos acabou e a prova foi enviada sozinha.</p>';
   if(S.corrigido && S.en){ const t={}; lista.forEach((q,i)=>{ const x=t[q.mod]||(t[q.mod]=[0,0]); x[1]++; if(acertou(q,S.ans[i]||[])) x[0]++; }); h += '<h3>Seu desempenho por módulo</h3><div class="scroll"><table><thead><tr><th>Módulo</th><th>Acertos</th></tr></thead><tbody>'+Object.keys(t).map(k=>'<tr><td><a href="#'+idAula(+k,M[k-1].aulas.length-1)+'">'+k+'. '+esc(M[k-1].t)+'</a></td><td>'+t[k][0]+'/'+t[k][1]+'</td></tr>').join('')+'</tbody></table></div>'; }
   if(!S.corrigido && lista.some(q=>q.pt)) h += '<label class="linhaform" style="margin-top:14px"><input type="checkbox" id="tradTudo" style="width:20px;height:20px"'+(S.tradTudo?' checked':'')+'> Mostrar a tradução em todas</label>';
   const mostrar = S.corrigido || S.modo==='hora';
@@ -448,7 +505,9 @@ function rota(){
   else if((m=r.match(/^apoio-(\d)$/)) && APOIO[m[1]]) h = apoio(+m[1]);
   else h = inicio();
   const mudou = r!==rotaAtual; rotaAtual = r;
+  document.body.classList.toggle('exame', r==='prova' && emExame());
   $('conteudo').innerHTML = h;
+  const gr = document.querySelector('.ex-grade .at'); if(gr) gr.parentElement.scrollLeft = gr.offsetLeft - gr.parentElement.offsetLeft - 80;
   esconderDica();
   if(r==='progresso' && $('codSaida')) $('codSaida').value = codigoProgresso();
   const art = $('conteudo').querySelector('.aula, .hero'); if(art) marcarTermos(art);
@@ -467,6 +526,13 @@ document.addEventListener('click', e => {
   if(b.id==='corrigir'){ st.sim.corrigido=true; SIM.forEach((x,i)=>{ const s=st.sim.ans[i]||[]; if(s.length===x.c.length) st.ult[x.id]=acertou(x,s); }); const c=SIM.filter((x,i)=>acertou(x,st.sim.ans[i]||[])).length; addHist('Simulado final', c, SIM.length); if(st.sim.best==null||c>st.sim.best) st.sim.best=c; salvar(); rota(); window.scrollTo(0,0); return; }
   if(b.id==='simRefazer'){ st.sim.ans={}; st.sim.corrigido=false; st.sim.start=Date.now(); salvar(); rota(); window.scrollTo(0,0); return; }
   if(b.dataset.en){ if(st.sessao && !st.sessao.corrigido && Object.keys(st.sessao.ans).length && !b.dataset.ok){ b.dataset.ok='1'; b.textContent='Descartar a prova em andamento?'; return; } iniciarIngles(+b.dataset.en, b.dataset.modo); return; }
+  if(b.dataset.ir || b.dataset.ex){ const S=st.sessao; if(!S) return; const x=b.dataset.ex, p=S.pos||0;
+    if(b.dataset.ir){ S.pos=+b.dataset.ir; S.rev=false; }
+    else if(x==='ant') S.pos=Math.max(0,p-1); else if(x==='prox') S.pos=Math.min(S.ids.length-1,p+1);
+    else if(x==='marcar'){ S.marc=S.marc||{}; S.marc[p]=!S.marc[p]; }
+    else if(x==='rev') S.rev=true; else if(x==='voltar') S.rev=false;
+    else if(x==='sair'){ location.hash='#provas'; return; }
+    salvar(); rota(); if(x!=='marcar') window.scrollTo(0,0); return; }
   if(b.dataset.trad){ const S=st.sessao; if(!S) return; S.trad=S.trad||{}; S.trad[b.dataset.trad]=!S.trad[b.dataset.trad]; salvar(); redesenhar(); return; }
   if(b.id==='montar'){ montarProva(); return; }
   if(b.id==='copiarCod'){ const c=$('codSaida'); c.select(); const ok=()=>{$('msgCopiar').textContent='Copiado.';}; try{ navigator.clipboard.writeText(c.value).then(ok, ()=>{ try{document.execCommand('copy'); ok();}catch(e){ $('msgCopiar').textContent='Selecione o texto e copie com Ctrl+C.'; } }); }catch(e){ try{document.execCommand('copy'); ok();}catch(e2){ $('msgCopiar').textContent='Selecione o texto e copie com Ctrl+C.'; } } return; }
@@ -494,7 +560,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => { if(e.target.id==='tradTudo' && st.sessao){ st.sessao.tradTudo=e.target.checked; salvar(); redesenhar(); } });
 window.addEventListener('hashchange', rota);
-setInterval(()=>{ const el=$('relogioProva'), S=st.sessao; if(el && S){ const s=Math.floor((Date.now()-S.start)/1000); el.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); el.style.color = s>3600 ? 'var(--bad)' : ''; } }, 1000);
+setInterval(()=>{ const S=st.sessao; if(!emExame()) return; const d=decorrido(); if(S.en && d>=3600){ S.acabou=true; finalizarProva(); return; } const el=$('relogioProva'); if(el){ const v=S.en?3600-d:d; el.textContent=mmss(v); el.classList.toggle('fim', !!S.en && v<300); } }, 1000);
 setInterval(()=>{ const el=$('relogio'); if(el && st.sim.start){ const s=Math.floor((Date.now()-st.sim.start)/1000); el.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); el.style.color = s>3600 ? 'var(--bad)' : ''; } }, 1000);
 
 // ---------- início, recarga e banco ----------
