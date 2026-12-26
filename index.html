@@ -160,7 +160,9 @@ body.exame main{max-width:none;padding:0}
 .ex .op.sel .l{border-color:var(--c1);background:var(--c1);box-shadow:inset 0 0 0 3px #fff}
 .ex-nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;padding-top:20px;border-top:1px solid var(--line)}
 .ex-nav button{border-radius:4px}.ex-nav .prim{background:var(--c1);border-color:var(--c1);color:#fff;font-weight:600}.ex-nav .dir{margin-left:auto}
-@media(max-width:900px){.ex{display:block;min-height:0}.ex-lado{position:sticky;height:auto;z-index:3;padding:10px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}.ex-lado h2{font-size:16px!important}.ex-tempo{border:0;padding:0;text-align:right}.ex-tempo span{display:none}.ex-tempo b{font-size:20px}.ex-lado .sair{margin:0;grid-column:1/-1;justify-self:start;border:0;padding:0 4px;text-decoration:underline;font-size:14px}.ex-grade{grid-column:1/-1;display:flex;overflow-x:auto;padding:4px}.ex-grade button{flex:0 0 40px}.ex-leg{display:none}.ex-corpo{min-height:calc(100vh - 110px)}}
+.ex-corpo:has(.ex-dupla){max-width:1280px}
+.ex-dupla{display:grid;grid-template-columns:1fr 1fr;gap:28px}.ex-dupla .q+.q{border-radius:0;border-left:1px solid var(--line);padding-left:28px}
+@media(max-width:900px){.ex-dupla{grid-template-columns:minmax(0,1fr);gap:0}.ex-dupla .q+.q{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:16px}.ex{display:block;min-height:0}.ex-lado{position:sticky;height:auto;z-index:3;padding:10px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}.ex-lado h2{font-size:16px!important}.ex-tempo{border:0;padding:0;text-align:right}.ex-tempo span{display:none}.ex-tempo b{font-size:20px}.ex-lado .sair{margin:0;grid-column:1/-1;justify-self:start;border:0;padding:0 4px;text-decoration:underline;font-size:14px}.ex-grade{grid-column:1/-1;display:flex;overflow-x:auto;padding:4px}.ex-grade button{flex:0 0 40px}.ex-leg{display:none}.ex-corpo{min-height:calc(100vh - 110px)}}
 #ferr,#quadro,#calc{display:none}
 body.exame #ferr{display:block;position:fixed;right:0;top:0;bottom:0;z-index:6;width:52px;background:#e9e5de;border-left:1px solid var(--line);color:var(--ink)}
 body.exame #ferr.aberto{width:220px}
@@ -282,7 +284,7 @@ function aula(mn, ai){
 }
 function blocoQ(q, i, ans, mostrar, pref){
   const multi = q.c.length>1, sel = ans||[], branco = pref==='p' && !!(st.sessao && st.sessao.corrigido) && sel.length!==q.c.length, resp = mostrar && (sel.length===q.c.length || branco);
-  const S = st.sessao, tr = q.pt && (resp || (S && (S.tradTudo || (S.trad && S.trad[i]))));
+  const S = st.sessao, tr = q.pt && !emExame() && (resp || (S && (S.tradTudo || (S.trad && S.trad[i]))));
   let h = '<div class="q" id="'+pref+i+'"><p class="en"><b>'+(i+1)+'.</b> '+(q.pt?'<span lang="en">'+esc(q.q)+(multi?' <em>(Choose two.)</em>':'')+'</span>':esc(q.q)+(multi && !/Escolha duas/.test(q.q)?' <em>(Escolha duas.)</em>':''))+'</p>'+(tr?'<p class="pt">'+esc(q.pt)+'</p>':'');
   q.o.forEach((o,j)=>{
     let cl='op';
@@ -370,7 +372,7 @@ function central(){
   if(st.sessao && !st.sessao.corrigido){ const S=st.sessao; const r=Object.keys(S.ans).length; h += '<div class="placar"><span>Prova em andamento: <b>'+esc(S.titulo)+'</b> · '+r+' de '+S.ids.length+' respondidas</span><span class="dir"><a href="#prova"><button type="button" class="prim">Continuar prova</button></a></span></div>'; }
   h += '<h3 id="ingles">Prova em inglês</h3><p class="aviso">Questões inéditas no estilo da prova: 40 por prova, em inglês e com situações práticas. O botão Ver tradução mostra o português embaixo; depois de responder, aparecem a explicação e o vocabulário. Antes, vale ler <a href="#apoio-'+(APOIO.length-1)+'">Inglês da prova</a>.</p><div class="provaen">';
   PROVAS_EN.forEach((p,i) => { const b=(st.en||{})[i+1]; h += '<div class="card"><b class="tit">Prova '+(i+1)+'</b><div class="meta">40 questões · 60 minutos · corte de 65% (26 acertos)<br>'+(b!=null?'melhor: '+b+'/40 ('+Math.round(b/.4)+'%)':'ainda não feita')+'</div><div class="nav"><button type="button" class="prim" data-en="'+(i+1)+'" data-modo="hora">Treinar</button><button type="button" data-en="'+(i+1)+'" data-modo="final">Modo prova</button></div></div>'; });
-  h += '</div><p class="aviso">Treinar corrige a cada questão. Modo prova abre uma tela de exame: uma questão por vez, 60 minutos em contagem regressiva, marcar para revisar, zoom, calculadora e quadro branco (menu ☰ à direita). A correção só aparece no final.</p>';
+  h += '</div><p class="aviso">Treinar corrige a cada questão. Modo prova abre uma tela de exame: uma questão por vez, inglês na esquerda e português na direita (dá para esconder), 60 minutos em contagem regressiva, marcar para revisar, zoom, calculadora e quadro branco (menu ☰ à direita). A correção só aparece no final.</p>';
   h += '<h3>Montar prova</h3><div class="q"><fieldset class="mods"><legend>Módulos</legend>';
   M.forEach(m => { h += '<label><input type="checkbox" name="pmod" value="'+m.n+'" id="pmod'+m.n+'" checked> '+m.n+'. '+esc(m.t)+' <span class="aviso">('+m.quiz.length+')</span></label>'; });
   h += '<label><input type="checkbox" name="pmod" value="0" id="pmod0"> Questões do simulado <span class="aviso">('+SIM.length+')</span></label><label><input type="checkbox" name="pmod" value="8" id="pmod8"> Questões em inglês <span class="aviso">('+PROVAS_EN.flat().length+')</span></label></fieldset>';
@@ -407,8 +409,9 @@ function exame(){
     h += '<div class="ex-topo"'+L+'><h3>'+T.rv+'</h3></div><p'+L+'>'+T.ans+': <b>'+r+'</b><br>'+T.non+': <b>'+(n-r)+'</b><br>'+T.mkd+': <b>'+Object.keys(mc).filter(k=>mc[k]).length+'</b></p><p'+L+'>'+T.aviso+'</p>'+(en?'<p class="aviso">Clique num número para voltar à questão. Depois de enviar, não dá para mudar as respostas.</p>':'');
     h += '<div class="ex-nav"'+L+'><button type="button" data-ex="voltar">'+T.vol+'</button><button type="button" class="prim dir" id="provaFinalizar">'+T.sub+'</button></div>';
   } else {
-    h += '<div class="ex-topo"><h3'+L+'>'+T.q+' '+(i+1)+' '+T.de+' '+n+'</h3>'+(q.pt?'<label><input type="checkbox" id="tradTudo"'+(S.tradTudo?' checked':'')+'> '+T.tr+'</label>':'')+'</div>';
-    h += '<div class="'+(q.c.length>1?'multi':'')+'">'+blocoQ(q, i, S.ans[i], false, 'p').replace(/<button type="button" class="trad".*?<\/button>/,'')+'</div>';
+    h += '<div class="ex-topo"><h3'+L+'>'+T.q+' '+(i+1)+' '+T.de+' '+n+'</h3>'+(q.pt?'<label><input type="checkbox" id="verPt"'+(S.semPt?'':' checked')+'> '+T.tr+'</label>':'')+'</div>';
+    const dupla = q.pt && !S.semPt;
+    h += '<div class="'+(q.c.length>1?'multi':'')+(dupla?' ex-dupla':'')+'">'+blocoQ(q, i, S.ans[i], false, 'p').replace(/<button type="button" class="trad".*?<\/button>/,'')+(dupla?blocoQ({q:q.pt, o:q.op, c:q.c}, i, S.ans[i], false, 't'):'')+'</div>';
     h += '<div class="ex-nav"'+L+'><button type="button" data-ex="ant"'+(i?'':' disabled')+'>'+T.ant+'</button><button type="button" data-ex="marcar" aria-pressed="'+!!mc[i]+'">'+(mc[i]?T.um:T.mk)+'</button>'+(i<n-1?'<button type="button" class="dir" data-ex="rev">'+T.rv+'</button><button type="button" class="prim" data-ex="prox">'+T.px+'</button>':'<button type="button" class="prim dir" data-ex="rev">'+T.rv+'</button>')+'</div>';
   }
   return h+'</section></article>';
@@ -612,7 +615,7 @@ document.addEventListener('click', e => {
     salvar(); redesenhar();
   }
 });
-document.addEventListener('change', e => { if(e.target.id==='tradTudo' && st.sessao){ st.sessao.tradTudo=e.target.checked; salvar(); redesenhar(); } });
+document.addEventListener('change', e => { if(e.target.id==='verPt' && st.sessao){ st.sessao.semPt=!e.target.checked; salvar(); redesenhar(); } if(e.target.id==='tradTudo' && st.sessao){ st.sessao.tradTudo=e.target.checked; salvar(); redesenhar(); } });
 window.addEventListener('hashchange', rota);
 setInterval(()=>{ const S=st.sessao; if(!emExame()) return; const d=decorrido(); if(S.en && d>=3600){ S.acabou=true; finalizarProva(); return; } const el=$('relogioProva'); if(el){ const v=S.en?3600-d:d; el.textContent=mmss(v); el.classList.toggle('fim', !!S.en && v<300); } }, 1000);
 setInterval(()=>{ const el=$('relogio'); if(el && st.sim.start){ const s=Math.floor((Date.now()-st.sim.start)/1000); el.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); el.style.color = s>3600 ? 'var(--bad)' : ''; } }, 1000);
