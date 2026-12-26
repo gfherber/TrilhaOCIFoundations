@@ -6,6 +6,8 @@ Trilha de estudos em português para a certificação **Oracle Cloud Infrastruct
 - Resumo para a prova e comparação Magalu Cloud → Oracle → AWS em cada módulo
 - Quiz por módulo com correção na hora (aprovação com 70%)
 - Simulado final de 40 questões com cronômetro
+- 2 provas de 40 questões em inglês, com tradução, explicação e vocabulário
+- Guia do inglês que aparece nas provas
 - Glossário e tabela de números para decorar
 
 É uma página estática (`index.html`), sem dependências. O progresso fica salvo no navegador.
