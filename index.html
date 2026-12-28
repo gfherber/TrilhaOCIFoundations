@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Trilha OCI Foundations</title>
-<meta name="claude:search" content="Trilha de estudos em português para a certificação Oracle Cloud Infrastructure Foundations Associate (1Z0-1085-26). Sete módulos com aulas em texto, resumo para a prova, comparação Magalu, Oracle e AWS, quiz com correção na hora, um simulado de 40 questões com cronômetro e uma central de provas para montar provas misturando módulos, ver o caderno de erros e refazer só as questões erradas. Também dá para copiar o progresso e colar em outro aparelho. Siglas e termos técnicos mostram uma explicação ao passar o mouse ou tocar. O progresso fica salvo. Parecido com uma plataforma de cursos online, com fundo azul-marinho e uma linha de estações mostrando o avanço.">
+<meta name="description" content="Trilha de estudos em português para a certificação Oracle Cloud Infrastructure Foundations Associate (1Z0-1085-26). Sete módulos com aulas em texto, resumo para a prova, comparação Magalu, Oracle e AWS, quiz com correção na hora, um simulado de 40 questões com cronômetro e uma central de provas para montar provas misturando módulos, ver o caderno de erros e refazer só as questões erradas. Também dá para copiar o progresso e colar em outro aparelho. Siglas e termos técnicos mostram uma explicação ao passar o mouse ou tocar. O progresso fica salvo. Parecido com uma plataforma de cursos online, com fundo azul-marinho e uma linha de estações mostrando o avanço.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;800&family=Red+Hat+Text:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -211,7 +211,7 @@ const M = DADOS.mods, SIM = DADOS.sim, APOIO = DADOS.apoio;
 const CORES = ['#3b4fd8','#4a86cf','#4fc1c6','#9fd39a','#f7e463','#f4a54a','#e8452c','#f7e463'];
 const CHAVE = 'trilha-oci-v1';
 let st = {done:{}, quiz:{}, sim:{ans:{}, best:null, start:null, corrigido:false}, last:null, t:0, ult:null, sessao:null, hist:[]};
-let db = null, docRef = null, salvando = false, pendente = false, timerSalvar = null;
+
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $ = id => document.getElementById(id);
@@ -222,16 +222,6 @@ function misturar(o){ if(!o||typeof o!=='object') return; st = Object.assign(st,
 function salvar(){
   st.t = Date.now();
   try { localStorage.setItem(CHAVE, JSON.stringify(st)); } catch(e){}
-  clearTimeout(timerSalvar);
-  timerSalvar = setTimeout(enviar, 900);
-}
-async function enviar(){
-  if(!docRef) return;
-  if(salvando){ pendente = true; return; }
-  salvando = true;
-  try { await docRef.set(JSON.parse(JSON.stringify(st))); } catch(e){}
-  salvando = false;
-  if(pendente){ pendente = false; enviar(); }
 }
 
 // ---------- progresso ----------
@@ -275,7 +265,7 @@ function inicio(){
   M.forEach((m,mi)=>{ const p=modPct(m); h += '<li class="'+(p===100?'feito':'')+'"><span class="est" style="background:'+CORES[mi]+'">'+m.n+'</span><div class="card"><a class="tit" href="#'+idAula(m.n,0)+'">'+esc(m.t)+'</a><div class="meta">'+m.aulas.length+' aulas · quiz de '+m.quiz.length+' questões · '+p+'% feito</div><div class="mini"><i style="width:'+p+'%"></i></div></div></li>'; });
   const sp = st.sim.best!=null ? Math.round(st.sim.best/SIM.length*100) : null;
   h += '<li><span class="est" style="background:'+CORES[7]+'">S</span><div class="card"><a class="tit" href="#simulado">Simulado final</a><div class="meta">40 questões · 60 minutos · '+(sp!=null?'melhor nota: '+sp+'%':'ainda não feito')+'</div></div></li>';
-  h += '</ol></div><p class="aviso">Usa a trilha em mais de um endereço ou aparelho? <a href="#progresso">Leve seu progresso junto</a>. Na trilha do Claude o progresso fica salvo na sua conta; nos outros endereços, fica neste navegador. As questões foram escritas para treino com base nas aulas e não são da prova real.</p>';
+  h += '</ol></div><p class="aviso">Usa a trilha em mais de um endereço ou aparelho? <a href="#progresso">Leve seu progresso junto</a>. O progresso fica salvo neste navegador, e cada aparelho tem o seu. As questões foram escritas para treino com base nas aulas e não são da prova real.</p>';
   return h;
 }
 function proxima(){
@@ -479,11 +469,11 @@ function lerCodigo(txt){
 function telaProgresso(){
   const feitas = Object.keys(st.done).filter(k=>st.done[k]).length;
   let h = '<article class="aula"><div class="mod">Seu progresso</div><h2>Levar o progresso para outro lugar</h2>';
-  h += '<p>Cada endereço da trilha (Claude, Vercel, Netlify) e cada navegador guarda o progresso separado. Aqui você copia o progresso de um e cola no outro. Colar <b>junta</b> os dois: nada do que já está aqui é apagado.</p>';
+  h += '<p>Cada navegador e cada aparelho guarda o progresso separado. Aqui você copia o progresso de um e cola no outro. Colar <b>junta</b> os dois: nada do que já está aqui é apagado.</p>';
   h += '<p class="aviso">Aqui agora: '+feitas+' aulas concluídas, '+Object.keys(st.quiz).filter(k=>st.quiz[k].best!=null).length+' quizzes feitos, '+erros().length+' questões no caderno de erros.</p>';
   h += '<h3>1. Copiar daqui</h3><div class="q"><textarea id="codSaida" readonly rows="3"></textarea><div class="nav" style="border:0;margin-top:8px;padding-top:0"><button type="button" class="prim" id="copiarCod">Copiar código</button><span id="msgCopiar" class="aviso"></span></div></div>';
   h += '<h3>2. Colar aqui o código do outro lugar</h3><div class="q"><textarea id="codEntrada" rows="3" placeholder="Cole o código aqui"></textarea><div class="nav" style="border:0;margin-top:8px;padding-top:0"><button type="button" class="prim" id="colarCod">Juntar com o meu progresso</button><span id="msgColar" class="aviso"></span></div></div>';
-  h += '<details class="q"><summary>O site antigo não tem esta tela?</summary><p>No endereço antigo (Netlify), abra a trilha, aperte F12, vá na aba Console, digite o comando abaixo e aperte Enter. O progresso vai para a sua área de transferência; depois é só colar no campo 2.</p><pre><code>copy(localStorage.getItem("trilha-oci-v1"))</code></pre></details>';
+  h += '';
   return h+'</article>';
 }
 
@@ -708,29 +698,13 @@ window.addEventListener('hashchange', rota);
 setInterval(()=>{ const S=st.sessao; if(!emExame()) return; const d=decorrido(); if(S.en && d>=3600){ S.acabou=true; finalizarProva(); return; } const el=$('relogioProva'); if(el){ const v=S.en?3600-d:d; el.textContent=mmss(v); el.classList.toggle('fim', !!S.en && v<300); } }, 1000);
 setInterval(()=>{ const el=$('relogio'); if(el && st.sim.start){ const s=Math.floor((Date.now()-st.sim.start)/1000); el.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); el.style.color = s>3600 ? 'var(--bad)' : ''; } }, 1000);
 
-// ---------- início, recarga e banco ----------
-function start(dadosHot){
+// ---------- início ----------
+function start(){
   misturar(lerLocal());
-  if(dadosHot && dadosHot.st) misturar(dadosHot.st);
   migrar();
   rota();
-  window.claude?.hot?.snapshot?.(()=>({st}));
-  conectar();
 }
-async function conectar(){
-  try {
-    if(!window.claude?.use) return;
-    const [d, u] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
-    if(!d || !u) return;
-    const id = await u.id(); if(!id) return;
-    const ref = d.doc('data/users/'+id+'/progresso');
-    const snap = await ref.get();
-    if(snap.exists){ const o = snap.data(); if(!st.t || (o.t||0) > st.t){ misturar(JSON.parse(JSON.stringify(o))); migrar(); redesenhar(); try{localStorage.setItem(CHAVE, JSON.stringify(st));}catch(e){} } }
-    db = d; docRef = ref;
-    if(st.t && (!snap.exists || st.t > (snap.data().t||0))) enviar();
-  } catch(e){}
-}
-window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+start();
 }
 </script>
 <style>
