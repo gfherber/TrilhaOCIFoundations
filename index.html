@@ -250,6 +250,7 @@ function lado(rota){
   let h = '<a href="#inicio" class="'+(rota==='inicio'?'at':'')+'"><span>Início</span></a>';
   const ne = erros().length;
   h += '<a href="#provas" class="'+(rota==='provas'||rota==='prova'?'at':'')+'"><span>Central de provas</span>'+(ne?'<span class="nota">'+ne+' erros</span>':'')+'</a>';
+  { const sab = FC.filter(c=>fcSei(c.id)).length; h += '<a href="#flashcards" class="'+(rota==='flashcards'?'at':'')+'"><span>Flashcards</span>'+(st.fc?'<span class="nota">'+sab+'/'+FC.length+'</span>':'')+'</a>'; }
   M.forEach((m,mi) => {
     h += '<h3><span class="bola" style="background:'+CORES[mi]+'"></span>'+m.n+'. '+esc(m.t)+'</h3>';
     m.aulas.forEach((a,i) => { const id=idAula(m.n,i); h += '<a href="#'+id+'" class="'+(st.done[id]?'feito ':'')+(rota===id?'at':'')+'"><span class="ck"></span><span>'+esc(a.t)+'</span></a>'; });
@@ -466,6 +467,7 @@ function juntar(o){
   else if(o.quiz){ const tmp = st.ult; st.ult = null; migrar(); const m = st.ult; st.ult = tmp || {}; Object.keys(m).forEach(k => { if(!(k in st.ult)) st.ult[k]=m[k]; }); }
   if(Array.isArray(o.hist)){ const vis = new Set(st.hist.map(h=>h.quando+'|'+h.titulo)); o.hist.forEach(h => { if(!vis.has(h.quando+'|'+h.titulo)) st.hist.push(h); }); st.hist.sort((x,y)=>y.quando-x.quando); st.hist = st.hist.slice(0,15); }
   if(o.en){ st.en = st.en || {}; Object.keys(o.en).forEach(k => { if(st.en[k]==null || o.en[k]>st.en[k]) st.en[k] = o.en[k]; }); }
+  if(o.fc && typeof o.fc==='object'){ st.fc = st.fc || {}; Object.keys(o.fc).forEach(k => { const a=st.fc[k], b=o.fc[k]; if(b && (!a || (b.n||0) > (a.n||0))) st.fc[k] = b; }); }
   if(!st.sessao && o.sessao && !o.sessao.corrigido) st.sessao = o.sessao;
   return true;
 }
@@ -559,6 +561,80 @@ document.addEventListener('click', e => { const b=e.target.closest('#ferr button
   else { zoom = f==='cem' ? 1 : Math.min(1.6, Math.max(.8, +(zoom+(f==='mais'?.1:-.1)).toFixed(1))); document.body.style.setProperty('--zoom', zoom); $('zoomV').textContent = Math.round(zoom*100)+'%'; }
 });
 
+
+// ---------- flashcards ----------
+const FC = [{"id": "fc-arq-1", "tema": "Arquitetura", "f": "O que é uma **Region**?", "v": "Área geográfica com **um ou mais Availability Domains**."}, {"id": "fc-arq-2", "tema": "Arquitetura", "f": "O que pesa na escolha da **Region**?", "v": "Proximidade do usuário, **residência de dados** (lei) e se o serviço está disponível nela."}, {"id": "fc-arq-3", "tema": "Arquitetura", "f": "O que é um **Availability Domain (AD)**?", "v": "Um ou mais datacenters **isolados**, que não dividem energia nem refrigeração."}, {"id": "fc-arq-4", "tema": "Arquitetura", "f": "O que é um **Fault Domain (FD)** e quantos existem por AD?", "v": "Grupo de hardware dentro do AD. São **sempre 3 por AD**."}, {"id": "fc-arq-5", "tema": "Arquitetura", "f": "Proteção contra falha de **hardware** (rack, servidor)?", "v": "Espalhar as instâncias em **Fault Domains**."}, {"id": "fc-arq-6", "tema": "Arquitetura", "f": "Proteção contra a queda de um **datacenter inteiro**?", "v": "Usar **vários ADs**."}, {"id": "fc-arq-7", "tema": "Arquitetura", "f": "Proteção contra a queda de **toda a área geográfica**?", "v": "Ter uma cópia em **outra Region**."}, {"id": "fc-arq-8", "tema": "Arquitetura", "f": "O que é **Dedicated Region**?", "v": "A OCI completa rodando **dentro do datacenter do cliente**."}, {"id": "fc-arq-9", "tema": "Arquitetura", "f": "O que é o **Cloud Shell**?", "v": "Terminal no navegador, com a **CLI já autenticada**."}, {"id": "fc-iam-1", "tema": "IAM", "f": "**Autenticação** x **Autorização**", "v": "Autenticação = **quem você é**. Autorização = **o que você pode fazer**."}, {"id": "fc-iam-2", "tema": "IAM", "f": "**Tenancy** x **OCID**", "v": "Tenancy é **a sua conta**. OCID é o **identificador único** de cada recurso."}, {"id": "fc-iam-3", "tema": "IAM", "f": "Características dos **Compartments**", "v": "Lógicos e **globais**, até **6 níveis**. Cada recurso fica em **um só**, mas pode ser movido."}, {"id": "fc-iam-4", "tema": "IAM", "f": "Formato de uma **policy**", "v": "`Allow group X to \u003cverbo> \u003crecurso> in compartment Y`"}, {"id": "fc-iam-5", "tema": "IAM", "f": "Sem nenhuma policy, o que o usuário pode fazer?", "v": "**Nada.** Sem policy, tudo é negado."}, {"id": "fc-iam-6", "tema": "IAM", "f": "Ordem dos **verbos**, do menor para o maior", "v": "**inspect** \u003c **read** \u003c **use** \u003c **manage**"}, {"id": "fc-iam-7", "tema": "IAM", "f": "**inspect** x **read**", "v": "inspect só **lista**. read lista e **vê os detalhes**."}, {"id": "fc-iam-8", "tema": "IAM", "f": "**use** x **manage**", "v": "use **trabalha com o que já existe**. manage pode **tudo**, inclusive criar e apagar."}, {"id": "fc-iam-9", "tema": "IAM", "f": "Como uma instância acessa serviços **sem guardar senha**?", "v": "**Instance principal**: dynamic group + policy."}, {"id": "fc-iam-10", "tema": "IAM", "f": "**API signing key** x **auth token**", "v": "API signing key é para **SDK e CLI**. Auth token é para **apps de terceiros**."}, {"id": "fc-iam-11", "tema": "IAM", "f": "Boas práticas de IAM", "v": "**MFA**, compartments dedicados e **não usar o admin** no dia a dia."}, {"id": "fc-rede-1", "tema": "Rede", "f": "O que é a **VCN** e qual o alcance dela?", "v": "Rede privada virtual, **regional**."}, {"id": "fc-rede-2", "tema": "Rede", "f": "**Internet Gateway** x **NAT Gateway**", "v": "Internet Gateway: **entrada e saída**. NAT Gateway: **só saída** (subnet privada baixando atualizações)."}, {"id": "fc-rede-3", "tema": "Rede", "f": "Para que serve o **Service Gateway**?", "v": "Acessar serviços da Oracle (ex.: Object Storage) **sem passar pela internet**."}, {"id": "fc-rede-4", "tema": "Rede", "f": "**DRG** x **LPG**", "v": "DRG: **on-premises** e VCNs em **outras regiões**. LPG: VCNs na **mesma região**."}, {"id": "fc-rede-5", "tema": "Rede", "f": "**VPN** x **FastConnect**", "v": "VPN passa **pela internet** (cifrada). FastConnect é **conexão dedicada** e estável."}, {"id": "fc-rede-6", "tema": "Rede", "f": "Route table: qual rota vence?", "v": "A **mais específica**. Tráfego dentro da VCN **não precisa** de regra."}, {"id": "fc-rede-7", "tema": "Rede", "f": "**Security List** x **NSG**", "v": "Security List vale para a **subnet inteira**. NSG vale para **VNICs específicas**."}, {"id": "fc-rede-8", "tema": "Rede", "f": "**Stateful** x **Stateless**", "v": "Stateful libera a **resposta sozinho**. Stateless precisa de regra **nos dois sentidos**."}, {"id": "fc-rede-9", "tema": "Rede", "f": "**Load Balancer** x **Network Load Balancer**", "v": "LB: **camada 7**, entende HTTP e URL. NLB: **camadas 3/4**, menor latência."}, {"id": "fc-comp-1", "tema": "Compute", "f": "**VM** x **Bare metal** x **Dedicated host**", "v": "VM: servidor virtual. Bare metal: **servidor físico sem hypervisor**. Dedicated host: **suas VMs** num servidor só seu."}, {"id": "fc-comp-2", "tema": "Compute", "f": "O que é um **shape flexível**?", "v": "Você escolhe a quantidade de **OCPU e memória**."}, {"id": "fc-comp-3", "tema": "Compute", "f": "**Preemptible instance**", "v": "Cerca de **50% mais barata**, mas **pode ser interrompida**."}, {"id": "fc-comp-4", "tema": "Compute", "f": "Escala **vertical** x **horizontal**", "v": "Vertical muda o **tamanho** da máquina. Horizontal muda a **quantidade** de máquinas."}, {"id": "fc-comp-5", "tema": "Compute", "f": "Ordem para montar o **autoscaling**", "v": "**Instance configuration** → **instance pool** → **regras**. Não tem custo extra."}, {"id": "fc-comp-6", "tema": "Compute", "f": "O que é **live migration**?", "v": "A instância troca de host **sem reiniciar**."}, {"id": "fc-comp-7", "tema": "Compute", "f": "Acesso **SSH** à instância Linux", "v": "Chave **pública na instância**, **privada com você**. Usuário `opc` no Oracle Linux."}, {"id": "fc-comp-8", "tema": "Compute", "f": "Para que serve o **OKE**?", "v": "**Kubernetes** gerenciado, para orquestrar muitos containers. A Oracle cuida do **control plane**."}, {"id": "fc-comp-9", "tema": "Compute", "f": "**Container Instances** x **OKE**", "v": "Container Instances roda container **sem servidor e sem Kubernetes**. OKE é para orquestrar muitos."}, {"id": "fc-comp-10", "tema": "Compute", "f": "**Functions**", "v": "Código executado **por evento**; paga **só a execução**."}, {"id": "fc-stor-1", "tema": "Storage", "f": "**NVMe local**", "v": "O disco **mais rápido**, mas os dados **se perdem com a instância**."}, {"id": "fc-stor-2", "tema": "Storage", "f": "**Block Volume**", "v": "Disco de rede; **continua existindo** sem a instância."}, {"id": "fc-stor-3", "tema": "Storage", "f": "Níveis de desempenho do **Block Volume**", "v": "Lower Cost, Balanced, Higher Performance e **Ultra High Performance**."}, {"id": "fc-stor-4", "tema": "Storage", "f": "Para que serve o **volume group**?", "v": "Backup de **vários volumes no mesmo instante**."}, {"id": "fc-stor-5", "tema": "Storage", "f": "**File Storage**", "v": "Arquivos **compartilhados** via **NFS**."}, {"id": "fc-stor-6", "tema": "Storage", "f": "**Object Storage**", "v": "Fotos, vídeos e backups, acessados por **HTTP**. O bucket **nasce privado**."}, {"id": "fc-stor-7", "tema": "Storage", "f": "Tiers: **Standard** x **Infrequent Access** x **Archive**", "v": "Standard: uso frequente. Infrequent Access: pouco acesso, **disponível na hora**. Archive: quase nunca, **demora para restaurar**."}, {"id": "fc-stor-8", "tema": "Storage", "f": "**Infrequent Access**: disponibilidade e tempo mínimo", "v": "Disponível **na hora**; mínimo de **31 dias**."}, {"id": "fc-stor-9", "tema": "Storage", "f": "**Archive**: restauração e tempo mínimo", "v": "Cerca de **1 hora** para restaurar; mínimo de **90 dias**."}, {"id": "fc-stor-10", "tema": "Storage", "f": "**Auto-tiering** x **Lifecycle policy**", "v": "Auto-tiering move **conforme o uso**. Lifecycle move ou apaga **por idade**."}, {"id": "fc-stor-11", "tema": "Storage", "f": "O que é uma **PAR**?", "v": "**Pre-authenticated request**: link temporário para quem **não tem conta**."}, {"id": "fc-stor-12", "tema": "Storage", "f": "Dá para desligar a criptografia do storage?", "v": "**Não.** Ela fica sempre ligada."}, {"id": "fc-seg-1", "tema": "Segurança", "f": "**Responsabilidade compartilhada**: quem cuida do quê?", "v": "Oracle: **prédio, hardware e hypervisor**. Você: **dados, usuários e patches** do sistema."}, {"id": "fc-seg-2", "tema": "Segurança", "f": "**Cloud Guard**", "v": "**Detecta** problemas de configuração e pode **corrigir**."}, {"id": "fc-seg-3", "tema": "Segurança", "f": "Peças do **Cloud Guard**, na ordem", "v": "**Target** (onde olhar) → **detector** (o que procurar) → **problem** (o achado) → **responder** (a ação)."}, {"id": "fc-seg-4", "tema": "Segurança", "f": "**Security Zones**", "v": "**Impede** a ação antes de acontecer."}, {"id": "fc-seg-5", "tema": "Segurança", "f": "**WAF** x **Network Firewall**", "v": "WAF: ataques **web** (SQL injection). Network Firewall: detecção e prevenção de **intrusão na rede**."}, {"id": "fc-seg-6", "tema": "Segurança", "f": "**Shielded instance**", "v": "Só inicia com **software confiável**."}, {"id": "fc-seg-7", "tema": "Segurança", "f": "**Vault** e chave **HSM**", "v": "Vault guarda **chaves e senhas**. A chave HSM **nunca sai do hardware**."}, {"id": "fc-seg-8", "tema": "Segurança", "f": "Criptografia **simétrica** x **assimétrica**", "v": "Simétrica (AES): **mesma chave**. Assimétrica (RSA): par **pública/privada**."}, {"id": "fc-seg-9", "tema": "Segurança", "f": "**Envelope encryption**", "v": "A **master key** cifra a chave que cifra os dados."}, {"id": "fc-cust-1", "tema": "Custos", "f": "**Pay as you go** x **Universal Credits** x **BYOL**", "v": "Pay as you go: **sem compromisso**. Universal Credits: **compromisso anual** com desconto. BYOL: usa a **licença que você já tem**."}, {"id": "fc-cust-2", "tema": "Custos", "f": "O que é cobrado na **transferência de dados**?", "v": "Entrada e tráfego entre ADs são **grátis**. A **saída** é cobrada depois da franquia."}, {"id": "fc-cust-3", "tema": "Custos", "f": "**Budget** x **Quota** x **Service limit**", "v": "Budget **avisa**. Quota **limita** (você define). Service limit é o **teto da Oracle** (você pede aumento)."}, {"id": "fc-cust-4", "tema": "Custos", "f": "**Cost Analysis** x **Cloud Advisor**", "v": "Cost Analysis **mostra o gasto**. Cloud Advisor **recomenda melhorias**."}, {"id": "fc-cust-5", "tema": "Custos", "f": "Tags **free-form** x **defined**", "v": "Free-form são **livres**. Defined têm **regras e valores controlados**."}, {"id": "fc-ing-1", "tema": "Pegadinhas do inglês", "f": "**NOT** / **EXCEPT** no enunciado", "v": "Marque a **falsa**, a exceção."}, {"id": "fc-ing-2", "tema": "Pegadinhas do inglês", "f": "**MOST cost-effective**", "v": "A **mais barata** entre as que atendem a tudo."}, {"id": "fc-ing-3", "tema": "Pegadinhas do inglês", "f": "**Prevent** x **Detect**", "v": "Prevent → **Security Zones**. Detect → **Cloud Guard**."}, {"id": "fc-ing-4", "tema": "Pegadinhas do inglês", "f": "**Limit** x **Alert** (custos)", "v": "Limit → **Quota**. Alert → **Budget**."}, {"id": "fc-ing-5", "tema": "Pegadinhas do inglês", "f": "**Inbound / ingress** x **Outbound / egress**", "v": "Inbound/ingress = **entrada**. Outbound/egress = **saída**."}];
+const FC_TEMAS = [...new Set(FC.map(c=>c.tema))];
+const fcMd = t => esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`(.+?)`/g,'<code>$1</code>');
+let FCS = {tema:'todos', soNao:false, fila:null, lista:false, vistos:0, certos:0, total:0};
+const fcCaixa = id => ((st.fc||{})[id]||{}).c || 0;
+const fcSei = id => fcCaixa(id) >= 2;
+function fcFiltro(){ return FC.filter(c => FCS.tema==='todos' || c.tema===FCS.tema); }
+function fcRodada(){
+  let l = fcFiltro(); if(FCS.soNao) l = l.filter(c=>!fcSei(c.id));
+  l = l.map(c=>({c, k:fcCaixa(c.id)+Math.random()})).sort((a,b)=>a.k-b.k).map(x=>x.c.id);
+  FCS.fila = l; FCS.vistos = 0; FCS.certos = 0; FCS.total = l.length; FCS.errados = {};
+}
+function fcMarcar(sabia){
+  const id = FCS.fila && FCS.fila[0]; if(!id) return;
+  st.fc = st.fc || {}; const e = st.fc[id] || {c:0, n:0, e:0};
+  e.n++; if(sabia){ e.c = Math.min(3, e.c+1); } else { e.c = 0; e.e++; }
+  st.fc[id] = e; FCS.fila.shift();
+  if(sabia){ if(!FCS.errados[id]){ FCS.certos++; } FCS.vistos++; }
+  else { FCS.errados[id] = true; FCS.fila.splice(Math.min(3, FCS.fila.length), 0, id); }
+  salvar(); redesenhar();
+}
+function flashcards(){
+  if(!FCS.fila) fcRodada();
+  const todos = fcFiltro(), sei = todos.filter(c=>fcSei(c.id)).length;
+  let h = '<article class="aula fcpag"><div class="mod">Revisão</div><h2>Flashcards</h2><p class="aviso">As diferenças e pegadinhas mais importantes da prova, do PDF de revisão. Toque no cartão para ver a resposta e diga se sabia. O que você não sabia volta daqui a pouco, e um cartão conta como sabido depois de acertar 2 vezes seguidas. Isso não mexe nas aulas nem nas provas.</p>';
+  h += '<div class="fctemas" role="group" aria-label="Assunto">';
+  [['todos','Todos']].concat(FC_TEMAS.map(t=>[t,t])).forEach(([v,n]) => {
+    const l = FC.filter(c=>v==='todos'||c.tema===v), s = l.filter(c=>fcSei(c.id)).length;
+    h += '<button type="button" data-fctema="'+esc(v)+'" aria-pressed="'+(FCS.tema===v)+'" class="'+(FCS.tema===v?'at':'')+'">'+esc(n)+' <span>'+s+'/'+l.length+'</span></button>';
+  });
+  h += '</div>';
+  h += '<div class="fcbar"><span><b>'+sei+'</b> de '+todos.length+' sabidos</span><span class="pbar"><i style="width:'+Math.round(sei/Math.max(1,todos.length)*100)+'%"></i></span>';
+  h += '<label><input type="checkbox" id="fcSoNao"'+(FCS.soNao?' checked':'')+'> só os que ainda não sei</label>';
+  h += '<button type="button" data-fc="lista">'+(FCS.lista?'Estudar com cartões':'Ver lista')+'</button></div>';
+  if(FCS.lista){
+    h += '<div class="fclista">';
+    todos.forEach(c => { h += '<div class="fcitem'+(fcSei(c.id)?' sei':'')+'"><div class="fcf">'+fcMd(c.f)+'</div><div class="fcv">'+fcMd(c.v)+'</div></div>'; });
+    return h + '</div></article>';
+  }
+  const id = FCS.fila[0], c = FC.find(x=>x.id===id);
+  if(!c){
+    if(!FCS.total) h += '<div class="fcfim"><h3>Nada para revisar aqui</h3><p>Você já sabe todos os cartões deste assunto. Desmarque "só os que ainda não sei" para revisar tudo.</p></div>';
+    else h += '<div class="fcfim"><h3>Rodada concluída</h3><p>Você sabia <b>'+FCS.certos+' de '+FCS.total+'</b> de primeira.</p><div class="nav"><button type="button" class="prim" data-fc="nova">Nova rodada</button>'+(todos.some(x=>!fcSei(x.id))?'<button type="button" data-fc="sonao">Só os que ainda não sei</button>':'')+'</div></div>';
+    return h + '</article>';
+  }
+  const rest = FCS.fila.length, cx = fcCaixa(id);
+  h += '<p class="fcconta">Faltam '+rest+' · '+esc(c.tema)+(st.fc&&st.fc[id]?' · '+(cx>=2?'você já sabia':'ainda aprendendo'):' · cartão novo')+'</p>';
+  h += '<div class="fcwrap" id="fcWrap"><button type="button" class="fccard" data-fc="virar" aria-label="Virar o cartão"><span class="face frente"><small>Pergunta</small><span>'+fcMd(c.f)+'</span><em>toque para ver a resposta</em></span><span class="face verso"><small>Resposta</small><span>'+fcMd(c.v)+'</span></span></button>';
+  h += '<div class="fcresp"><button type="button" class="nao" data-fc="nao">Não sabia <kbd>1</kbd></button><button type="button" class="sim" data-fc="sabia">Sabia <kbd>2</kbd></button></div></div>';
+  h += '<p class="aviso fcatalho">No teclado: espaço vira o cartão, 1 = não sabia, 2 = sabia.</p>';
+  return h + '</article>';
+}
+function fcVirar(){ const w = $('fcWrap'); if(w) w.classList.toggle('virado'); }
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  if(b.dataset.fctema){ FCS.tema = b.dataset.fctema; FCS.fila = null; redesenhar(); return; }
+  const a = b.dataset.fc; if(!a) return;
+  if(a==='virar') fcVirar();
+  else if(a==='sabia' || a==='nao') fcMarcar(a==='sabia');
+  else if(a==='nova'){ FCS.soNao = false; FCS.fila = null; redesenhar(); }
+  else if(a==='sonao'){ FCS.soNao = true; FCS.fila = null; redesenhar(); }
+  else if(a==='lista'){ FCS.lista = !FCS.lista; redesenhar(); }
+});
+document.addEventListener('change', e => { if(e.target.id==='fcSoNao'){ FCS.soNao = e.target.checked; FCS.fila = null; redesenhar(); } });
+document.addEventListener('keydown', e => {
+  if(rotaAtual!=='flashcards' || FCS.lista || e.target.matches('input,textarea,select')) return;
+  const w = $('fcWrap'); if(!w) return;
+  if((e.key===' ' || e.key==='Enter') && e.target.closest('button')) return;
+  if(e.key===' ' || e.key==='Enter'){ e.preventDefault(); fcVirar(); }
+  else if(w.classList.contains('virado') && (e.key==='1' || e.key==='2')){ e.preventDefault(); fcMarcar(e.key==='2'); }
+});
+
 // ---------- rotas ----------
 let rotaAtual = '';
 function rota(){
@@ -568,6 +644,7 @@ function rota(){
   else if((m=r.match(/^m(\d)-quiz$/)) && M[m[1]-1]) h = quiz(+m[1]);
   else if(r==='provas') h = central();
   else if(r==='progresso') h = telaProgresso();
+  else if(r==='flashcards') h = flashcards();
   else if(r==='prova') h = st.sessao ? prova() : central();
   else if(r==='simulado'){ if(!st.sim.start && !st.sim.corrigido){ st.sim.start=Date.now(); salvar(); } h = simulado(); }
   else if((m=r.match(/^apoio-(\d)$/)) && APOIO[m[1]]) h = apoio(+m[1]);
@@ -656,5 +733,40 @@ async function conectar(){
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 }
 </script>
+<style>
+.fctemas{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.fctemas button{min-height:38px;padding:6px 12px;border-radius:999px;font-size:15px}
+.fctemas button span{color:var(--mut);font-size:13px;margin-left:2px}
+.fctemas button.at{background:var(--c1);border-color:var(--c1);color:#fff}
+.fctemas button.at span{color:#dfe3ff}
+.fcbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:18px}
+.fcbar .pbar{flex:1;min-width:120px;height:8px;border-radius:4px;background:var(--bg3);overflow:hidden}
+.fcbar .pbar i{display:block;height:100%;background:var(--c2)}
+.fcbar label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.fcconta{color:var(--mut);margin:0 0 8px;font-size:15px}
+.fcwrap{perspective:1400px;max-width:680px}
+.fccard{display:grid;width:100%;padding:0;border:0;background:none;text-align:left;transform-style:preserve-3d;transition:transform .45s ease;min-height:0}
+.fcwrap.virado .fccard{transform:rotateY(180deg)}
+.fccard .face{grid-area:1/1;display:flex;flex-direction:column;justify-content:center;gap:14px;min-height:230px;padding:26px 26px 22px;border-radius:16px;border:1px solid var(--line);background:var(--bg2);backface-visibility:hidden;-webkit-backface-visibility:hidden;font-size:clamp(19px,2.6vw,24px);line-height:1.35}
+.fccard .verso{transform:rotateY(180deg);background:var(--bg3);border-color:var(--c2)}
+.fccard small{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);font-weight:600}
+.fccard em{font-style:normal;font-size:14px;color:var(--mut)}
+.fccard b{color:var(--c3)}
+.fccard code,.fclista code{font-size:.85em;background:var(--bg);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.fcresp{display:flex;gap:12px;margin-top:14px;visibility:hidden}
+.fcwrap.virado .fcresp{visibility:visible}
+.fcresp button{flex:1;font-weight:600}
+.fcresp .nao{border-color:var(--bad)}
+.fcresp .sim{background:var(--ok);border-color:var(--ok);color:#0b1433}
+.fcresp kbd{font:inherit;font-size:12px;opacity:.7;border:1px solid currentColor;border-radius:4px;padding:0 5px;margin-left:4px}
+.fcfim{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:22px 24px;max-width:680px}
+.fcfim .nav{display:flex;flex-wrap:wrap;gap:10px}
+.fclista{display:grid;gap:10px}
+.fcitem{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:6px 18px;background:var(--bg2);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:10px;padding:12px 14px}
+.fcitem.sei{border-left-color:var(--ok)}
+.fcitem .fcv{color:var(--mut)}
+.fcitem b{color:var(--ink)}
+@media(max-width:600px){.fcitem{grid-template-columns:1fr}.fccard .face{min-height:200px;padding:20px}.fcatalho{display:none}}
+</style>
 </body>
 </html>
